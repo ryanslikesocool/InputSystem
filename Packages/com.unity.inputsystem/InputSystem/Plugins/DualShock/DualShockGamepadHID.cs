@@ -16,7 +16,7 @@ namespace UnityEngine.InputSystem.DualShock.LowLevel
     /// This is abstract input report for PS5 DualSense controller, similar to what is on the wire, but not exactly binary matching any state events.
     /// See ConvertInputReport for the exact conversion.
     /// </summary>
-    [StructLayout(LayoutKind.Explicit, Size = 9 /* !!! Beware !!! If you plan to increase this, think about how you gonna fit 10 byte state events because we can only shrink events in IEventPreProcessor */)]
+    [StructLayout(LayoutKind.Explicit, Size = 29 /* !!! Beware !!! If you plan to increase this, think about how you gonna fit 10 byte state events because we can only shrink events in IEventPreProcessor */)]
     public struct DualSenseHIDInputReport : IInputStateTypeInfo
     {
         public static FourCC Format = new FourCC('D', 'S', 'V', 'S'); // DualSense Virtual State
@@ -73,6 +73,22 @@ namespace UnityEngine.InputSystem.DualShock.LowLevel
         [InputControl(name = "touchpadButton", layout = "Button", displayName = "Touchpad Press", bit = 1)]
         [InputControl(name = "micButton", layout = "Button", displayName = "Mic Mute", bit = 2)]
         [FieldOffset(8)] public byte buttons2;
+
+        [InputControl(name = "angularVelocity", displayName = "Angular Velocity", layout = "Vector3", format = "VC3S", processors = "CompensateDirection", noisy = true)]
+        [InputControl(name = "angularVelocity/x", offset = 0, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "angularVelocity/y", offset = 2, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "angularVelocity/z", offset = 4, layout = "Axis", format = "SHRT", noisy = true)]
+        [FieldOffset(16)] public short angularVelocityX;
+        [FieldOffset(18)] public short angularVelocityY;
+        [FieldOffset(20)] public short angularVelocityZ;
+
+        [InputControl(name = "acceleration", displayName = "Acceleration", layout = "Vector3", format = "VC3S", processors = "CompensateDirection", noisy = true)]
+        [InputControl(name = "acceleration/x", offset = 0, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "acceleration/y", offset = 2, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "acceleration/z", offset = 4, layout = "Axis", format = "SHRT", noisy = true)]
+        [FieldOffset(22)] public short accelerationX;
+        [FieldOffset(24)] public short accelerationY;
+        [FieldOffset(26)] public short accelerationZ;
     }
 
     [StructLayout(LayoutKind.Explicit, Size = 47)]
@@ -146,7 +162,7 @@ namespace UnityEngine.InputSystem.DualShock.LowLevel
     /// <summary>
     /// Structure of HID input reports for PS4 DualShock 4 controllers.
     /// </summary>
-    [StructLayout(LayoutKind.Explicit, Size = 9 /* !!! Beware !!! If you plan to increase this, think about how you gonna fit 10 byte state events because we can only shrink events in IEventPreProcessor */)]
+    [StructLayout(LayoutKind.Explicit, Size = 25 /* !!! Beware !!! If you plan to increase this, think about how you gonna fit 10 byte state events because we can only shrink events in IEventPreProcessor */)]
     internal struct DualShock4HIDInputReport : IInputStateTypeInfo
     {
         public static FourCC Format = new FourCC('D', '4', 'V', 'S'); // DualShock4 Virtual State
@@ -199,6 +215,22 @@ namespace UnityEngine.InputSystem.DualShock.LowLevel
         [FieldOffset(7)] public byte leftTrigger;
         [InputControl(name = "rightTrigger", format = "BYTE")]
         [FieldOffset(8)] public byte rightTrigger;
+
+		[InputControl(name = "angularVelocity", displayName = "Angular Velocity", layout = "Vector3", format = "VC3S", processors = "CompensateDirection", noisy = true)]
+        [InputControl(name = "angularVelocity/x", offset = 0, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "angularVelocity/y", offset = 2, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "angularVelocity/z", offset = 4, layout = "Axis", format = "SHRT", noisy = true)]
+        [FieldOffset(12)] public short angularVelocityX;
+        [FieldOffset(14)] public short angularVelocityY;
+        [FieldOffset(16)] public short angularVelocityZ;
+
+        [InputControl(name = "acceleration", displayName = "Acceleration", layout = "Vector3", format = "VC3S", processors = "CompensateDirection", noisy = true)]
+        [InputControl(name = "acceleration/x", offset = 0, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "acceleration/y", offset = 2, layout = "Axis", format = "SHRT", noisy = true)]
+        [InputControl(name = "acceleration/z", offset = 4, layout = "Axis", format = "SHRT", noisy = true)]
+        [FieldOffset(18)] public short accelerationX;
+        [FieldOffset(20)] public short accelerationY;
+        [FieldOffset(22)] public short accelerationZ;
     }
 
     /// <summary>
@@ -619,6 +651,12 @@ namespace UnityEngine.InputSystem.DualShock
             [FieldOffset(8)] public byte buttons0;
             [FieldOffset(9)] public byte buttons1;
             [FieldOffset(10)] public byte buttons2;
+            [FieldOffset(16)] public short angularVelocityX;
+            [FieldOffset(18)] public short angularVelocityY;
+            [FieldOffset(20)] public short angularVelocityZ;
+            [FieldOffset(22)] public short accelerationX;
+            [FieldOffset(24)] public short accelerationY;
+            [FieldOffset(26)] public short accelerationZ;
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public DualSenseHIDInputReport ToHIDInputReport()
@@ -633,7 +671,13 @@ namespace UnityEngine.InputSystem.DualShock
                     rightTrigger = rightTrigger,
                     buttons0 = buttons0,
                     buttons1 = buttons1,
-                    buttons2 = (byte)(buttons2 & 0x07)
+                    buttons2 = (byte)(buttons2 & 0x07),
+                    angularVelocityX = angularVelocityX,
+                    angularVelocityY = angularVelocityY,
+                    angularVelocityZ = angularVelocityZ,
+                    accelerationX = accelerationX,
+                    accelerationY = accelerationY,
+                    accelerationZ = accelerationZ
                 };
             }
         }
@@ -653,6 +697,12 @@ namespace UnityEngine.InputSystem.DualShock
             [FieldOffset(9)] public byte buttons0;
             [FieldOffset(10)] public byte buttons1;
             [FieldOffset(11)] public byte buttons2;
+            [FieldOffset(17)] public short angularVelocityX;
+            [FieldOffset(19)] public short angularVelocityY;
+            [FieldOffset(21)] public short angularVelocityZ;
+            [FieldOffset(23)] public short accelerationX;
+            [FieldOffset(25)] public short accelerationY;
+            [FieldOffset(27)] public short accelerationZ;
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public DualSenseHIDInputReport ToHIDInputReport()
@@ -667,7 +717,13 @@ namespace UnityEngine.InputSystem.DualShock
                     rightTrigger = rightTrigger,
                     buttons0 = buttons0,
                     buttons1 = buttons1,
-                    buttons2 = (byte)(buttons2 & 0x07)
+                    buttons2 = (byte)(buttons2 & 0x07),
+                    angularVelocityX = angularVelocityX,
+                    angularVelocityY = angularVelocityY,
+                    angularVelocityZ = angularVelocityZ,
+                    accelerationX = accelerationX,
+                    accelerationY = accelerationY,
+                    accelerationZ = accelerationZ
                 };
             }
         }
@@ -688,6 +744,12 @@ namespace UnityEngine.InputSystem.DualShock
             [FieldOffset(7)] public byte buttons2;
             [FieldOffset(8)] public byte leftTrigger;
             [FieldOffset(9)] public byte rightTrigger;
+            [FieldOffset(16)] public short angularVelocityX;
+            [FieldOffset(18)] public short angularVelocityY;
+            [FieldOffset(20)] public short angularVelocityZ;
+            [FieldOffset(22)] public short accelerationX;
+            [FieldOffset(24)] public short accelerationY;
+            [FieldOffset(26)] public short accelerationZ;
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public DualSenseHIDInputReport ToHIDInputReport()
@@ -702,7 +764,13 @@ namespace UnityEngine.InputSystem.DualShock
                     rightTrigger = rightTrigger,
                     buttons0 = buttons0,
                     buttons1 = buttons1,
-                    buttons2 = (byte)(buttons2 & 0x03) // higher bits seem to contain random data, and mic button is not supported
+                    buttons2 = (byte)(buttons2 & 0x03), // higher bits seem to contain random data, and mic button is not supported
+                    angularVelocityX = angularVelocityX,
+                    angularVelocityY = angularVelocityY,
+                    angularVelocityZ = angularVelocityZ,
+                    accelerationX = accelerationX,
+                    accelerationY = accelerationY,
+                    accelerationZ = accelerationZ
                 };
             }
         }
@@ -945,6 +1013,12 @@ namespace UnityEngine.InputSystem.DualShock
             [FieldOffset(6)] public byte buttons2;
             [FieldOffset(7)] public byte leftTrigger;
             [FieldOffset(8)] public byte rightTrigger;
+            [FieldOffset(12)] public short angularVelocityX;
+            [FieldOffset(14)] public short angularVelocityY;
+            [FieldOffset(16)] public short angularVelocityZ;
+            [FieldOffset(18)] public short accelerationX;
+            [FieldOffset(20)] public short accelerationY;
+            [FieldOffset(22)] public short accelerationZ;
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public DualShock4HIDInputReport ToHIDInputReport()
@@ -959,7 +1033,13 @@ namespace UnityEngine.InputSystem.DualShock
                     rightTrigger = rightTrigger,
                     buttons1 = buttons0,
                     buttons2 = buttons1,
-                    buttons3 = buttons2
+                    buttons3 = buttons2,
+					angularVelocityX = angularVelocityX,
+					angularVelocityY = angularVelocityY,
+					angularVelocityZ = angularVelocityZ,
+					accelerationX = accelerationX,
+					accelerationY = accelerationY,
+					accelerationZ = accelerationZ
                 };
             }
         }
